@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>每日心情日记 - 暖心记录每一天</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            font-family: 'Segoe UI', 'Roboto', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #e9ecef;
+        }
+
+        .main-window {
+            width: 1000px;
+            max-width: 95vw;
+            min-height: 700px;
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255,255,255,0.1);
+            overflow: hidden;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .main-container {
+            padding: 30px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .title-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .nickname-area {
+            min-width: 100px;
+        }
+        .nickname-btn {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .nickname-btn:hover {
+            background: rgba(0,0,0,0.05);
+            transform: scale(0.98);
+        }
+        .app-title {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 1px;
+            color: #4a4a6a;
+            text-shadow: 0 1px 1px rgba(255,255,255,0.5);
+        }
+        .right-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .lang-btn {
+            background: rgba(255,255,240,0.7);
+            border-radius: 30px;
+            padding: 6px 18px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            backdrop-filter: blur(4px);
+            color: white;
+        }
+        .theme-palette {
+            display: flex;
+            gap: 6px;
+            background: rgba(255,255,240,0.3);
+            padding: 4px 8px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+        .theme-swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .theme-swatch:hover {
+            transform: scale(1.1);
+        }
+        .theme-swatch.active {
+            border-color: white;
+            box-shadow: 0 0 0 1px #fff, 0 0 0 2px #888;
+        }
+
+        .date-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 8px;
+            background: rgba(255,255,245,0.3);
+            padding: 12px 16px;
+            border-radius: 60px;
+        }
+        .date-label {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .combo-sm {
+            padding: 8px 14px;
+            border-radius: 40px;
+            border: 1px solid #ddd;
+            background: white;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+        .unit-text {
+            margin: 0 4px 0 0;
+            font-size: 14px;
+        }
+        .mood-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 5px;
+        }
+        .mood-combo {
+            padding: 8px 18px;
+            border-radius: 40px;
+            border: 1px solid #ccc;
+            background: white;
+            font-size: 15px;
+        }
+        .diary-text {
+            width: 100%;
+            border-radius: 32px;
+            border: 1px solid #e0d4e8;
+            padding: 16px 20px;
+            font-size: 15px;
+            resize: vertical;
+            background: white;
+            outline: none;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 8px 0;
+        }
+        .action-btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 40px;
+            border: none;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+        .action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.96);
+        }
+        .result-area {
+            margin-top: 8px;
+        }
+        .result-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .result-box {
+            width: 100%;
+            min-height: 150px;
+            border-radius: 28px;
+            border: 1px solid #dcd0e8;
+            padding: 16px;
+            background: #fffbfe;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .modal-mask {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-card {
+            width: 500px;
+            max-width: 90vw;
+            background: white;
+            border-radius: 48px;
+            padding: 24px 28px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+        .calendar-modal {
+            width: 780px;
+            max-width: 95vw;
+        }
+        .modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .modal-btn {
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .cal-weekday {
+            text-align: center;
+            font-weight: bold;
+            padding: 8px;
+        }
+        .cal-day-btn {
+            aspect-ratio: 1 / 1;
+            border-radius: 28px;
+            background: #faf5ff;
+            border: 1px solid #e0d0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 14px;
+        }
+        .cal-day-btn.has-diary {
+            background: #ffe6f0;
+            cursor: pointer;
+        }
+        .cal-day-btn.disabled-day {
+            opacity: 0.5;
+            cursor: default;
+        }
+        /* 今天高亮样式 */
+        .cal-day-btn.today-highlight {
+            background: #ffd966 !important;
+            border: 2px solid #b8860b;
+            box-shadow: 0 0 0 2px white;
+            font-weight: bold;
+        }
+        .calendar-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .readonly-content {
+            background: #f9f9ff;
+            border-radius: 24px;
+            padding: 12px;
+            margin: 10px 0;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+<div class="main-window" id="appRoot">
+    <div class="main-container" id="mainContainer"></div>
+</div>
+
+<script>
+    // ======================== 主题配置 ========================
+    const THEMES = {
+        "蓝粉渐变": {
+            bg: "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #e6f0ff, stop:1 #ffe6f2)",
+            button_bg: "#b8c9e8", button_hover: "#9bb5db", combo_bg: "white", combo_border: "#c0b8d8",
+            text_bg: "white", text_border: "#d0c8e8", result_bg: "#fffafc", calendar_bg: "#fffaf5",
+            calendar_header: "#f0e6ff", calendar_btn_bg: "#d9c8e8", calendar_day_bg: "#fef5f0",
+            swatchColor: "#b8c9e8"
+        },
+        "浅黄色渐变": {
+            bg: "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #fff9e6, stop:1 #fff0d4)",
+            button_bg: "#f0d9a0", button_hover: "#e0c880", combo_bg: "white", combo_border: "#e0d0a0",
+            text_bg: "white", text_border: "#e0d0b0", result_bg: "#fffdf5", calendar_bg: "#fffaf0",
+            calendar_header: "#fff0d4", calendar_btn_bg: "#f5e6c0", calendar_day_bg: "#fff8e8",
+            swatchColor: "#f0d9a0"
+        },
+        "天青色渐变": {
+            bg: "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #e0f7fa, stop:1 #ffffff)",
+            button_bg: "#a8d8ea", button_hover: "#8cc6dc", combo_bg: "white", combo_border: "#c0e0e8",
+            text_bg: "white", text_border: "#d0e8f0", result_bg: "#f5fcfd", calendar_bg: "#f0fafc",
+            calendar_header: "#e0f0f4", calendar_btn_bg: "#cce4ec", calendar_day_bg: "#f0f8fa",
+            swatchColor: "#a8d8ea"
+        },
+        "粉紫渐变": {
+            bg: "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #f3e5f5, stop:1 #fce4ec)",
+            button_bg: "#d4b8e8", button_hover: "#c0a0dc", combo_bg: "white", combo_border: "#d0c0e0",
+            text_bg: "white", text_border: "#e0d0f0", result_bg: "#fdf5fc", calendar_bg: "#fcf5fa",
+            calendar_header: "#f5e6f0", calendar_btn_bg: "#e8d4ec", calendar_day_bg: "#fef5fc",
+            swatchColor: "#d4b8e8"
+        },
+        "绿色系渐变": {
+            bg: "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #e8f5e9, stop:1 #f1f8e9)",
+            button_bg: "#b8d9b0", button_hover: "#a0c898", combo_bg: "white", combo_border: "#c8e0c0",
+            text_bg: "white", text_border: "#d0e8c8", result_bg: "#f5faf0", calendar_bg: "#f0f8ec",
+            calendar_header: "#e0f0d8", calendar_btn_bg: "#d0e8c8", calendar_day_bg: "#f0f8e8",
+            swatchColor: "#b8d9b0"
+        },
+        "灰白渐变": {
+            bg: "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #f5f5f5, stop:1 #e0e0e0)",
+            button_bg: "#c0c0c0", button_hover: "#a8a8a8", combo_bg: "white", combo_border: "#d0d0d0",
+            text_bg: "white", text_border: "#d8d8d8", result_bg: "#fafafa", calendar_bg: "#f0f0f0",
+            calendar_header: "#e0e0e0", calendar_btn_bg: "#d0d0d0", calendar_day_bg: "#f5f5f5",
+            swatchColor: "#c0c0c0"
+        }
+    };
+    const moodEmojis = { 1: "😢", 2: "😞", 3: "😐", 4: "🙂", 5: "😃" };
+    const texts = {
+        zh: {
+            window_title: "每日心情日记", title: "每日心情日记", date_label: "日期:", year: "年", month: "月", day: "日",
+            mood_label: "心情 (1-5):", content_label: "日记内容：", add_btn: "添加日记", query_btn: "按日期查询",
+            stat_btn: "本周统计", calendar_btn: "日历视图", result_label: "结果显示:", lang_switch: "English",
+            save_success: "日记保存成功！", save_msg_1: "摸摸头，好好休息吧", save_msg_2: "心情也不算太差啦，早睡哦",
+            save_msg_3: "好像喜欢这种平静......", save_msg_4: "为你感到开心哦", save_msg_5: "今天是很棒的一天吧，祝贺你！",
+            error_invalid_date: "无效的日期", error_empty_content: "内容不能为空", no_record: "该日期无记录",
+            no_record_week: "本周暂无记录", weekly_stats: "本周心情统计", days_recorded: "记录天数",
+            average_mood: "平均心情", points: "分", calendar_title: "心情日历", prev_month: "上月", next_month: "下月",
+            today: "今天", go: "显示", weekday_mon: "周一", weekday_tue: "周二", weekday_wed: "周三", weekday_thu: "周四",
+            weekday_fri: "周五", weekday_sat: "周六", weekday_sun: "周日", diary_detail: "日记详情", info: "提示", no_diary_record: "没有日记记录",
+            edit: "编辑", close: "关闭", cancel: "取消", save: "保存"
+        },
+        en: {
+            window_title: "Daily Mood Diary", title: "Daily Mood Diary", date_label: "Date:", year: "", month: "", day: "",
+            mood_label: "Mood (1-5):", content_label: "Diary Content:", add_btn: "Add Diary", query_btn: "Query by Date",
+            stat_btn: "Weekly Stats", calendar_btn: "Calendar View", result_label: "Result:", lang_switch: "中文",
+            save_success: "Diary saved!", save_msg_1: "Take a good rest", save_msg_2: "Tomorrow will be better",
+            save_msg_3: "Peace is also a good state", save_msg_4: "Happy for you", save_msg_5: "Awesome! Keep this joy",
+            error_invalid_date: "Invalid date", error_empty_content: "Content cannot be empty", no_record: "No record for this date",
+            no_record_week: "No records this week", weekly_stats: "Weekly Mood Stats", days_recorded: "Days recorded",
+            average_mood: "Average mood", points: "pts", calendar_title: "Mood Calendar", prev_month: "Prev", next_month: "Next",
+            today: "Today", go: "Go", weekday_mon: "Mon", weekday_tue: "Tue", weekday_wed: "Wed", weekday_thu: "Thu",
+            weekday_fri: "Fri", weekday_sat: "Sat", weekday_sun: "Sun", diary_detail: "Diary Detail", info: "Info", no_diary_record: "No diary record",
+            edit: "Edit", close: "Close", cancel: "Cancel", save: "Save"
+        }
+    };
+
+    let diaryData = [];
+    let currentLang = 'zh';
+    let currentTheme = "蓝粉渐变";
+    let currentNickname = "";
+
+    let nicknameBtn, langBtn, themePalette;
+    let yearCombo, monthCombo, dayCombo, moodCombo, diaryContent, resultBox;
+    let addBtn, queryBtn, statBtn, calendarBtn;
+    let yearUnit, monthUnit, dayUnit, dateLabel, moodLabel, contentLabel, resultLabel;
+
+    function saveDataToLocal() { localStorage.setItem("diary_app_data", JSON.stringify(diaryData)); }
+    function loadDataFromLocal() {
+        const raw = localStorage.getItem("diary_app_data");
+        if (raw) { try { diaryData = JSON.parse(raw); if (!Array.isArray(diaryData)) diaryData = []; } catch(e) { diaryData = []; } }
+        else diaryData = [];
+    }
+    function saveNickname(nick) { localStorage.setItem("diary_nickname", nick); }
+    function loadNickname() { return localStorage.getItem("diary_nickname") || ""; }
+    function saveTheme(theme) { localStorage.setItem("diary_theme", theme); }
+    function loadTheme() { return localStorage.getItem("diary_theme") || "蓝粉渐变"; }
+    function saveLang(lang) { localStorage.setItem("diary_lang", lang); }
+    function loadLang() { return localStorage.getItem("diary_lang") || "zh"; }
+
+    function applyTheme() {
+        const theme = THEMES[currentTheme];
+        if (!theme) return;
+        const root = document.getElementById("appRoot");
+        if (theme.bg.startsWith("qlineargradient")) {
+            let grad = theme.bg.replace("qlineargradient(x1:0, y1:0, x2:1, y2:1,", "linear-gradient(to right,");
+            grad = grad.replace(/stop:0 /g, "").replace(/stop:1 /g, "");
+            root.style.background = grad;
+        } else { root.style.background = theme.bg; }
+        
+        const allBtns = document.querySelectorAll('.action-btn, .modal-btn, .lang-btn');
+        allBtns.forEach(btn => {
+            if(btn.classList.contains('action-btn') || btn.classList.contains('lang-btn')) {
+                btn.style.backgroundColor = theme.button_bg;
+                btn.style.color = "white";
+            } else {
+                btn.style.backgroundColor = theme.button_bg;
+                btn.style.color = "white";
+            }
+        });
+        const combos = document.querySelectorAll('.combo-sm, .mood-combo');
+        combos.forEach(c => {
+            c.style.borderColor = theme.combo_border;
+            c.style.backgroundColor = theme.combo_bg;
+        });
+        const textareas = document.querySelectorAll('.diary-text, .result-box');
+        textareas.forEach(ta => {
+            ta.style.borderColor = theme.text_border;
+            if(ta.classList.contains('result-box')) ta.style.backgroundColor = theme.result_bg;
+            else ta.style.backgroundColor = theme.text_bg;
+        });
+        if(nicknameBtn) nicknameBtn.style.color = theme.button_bg;
+        if(themePalette) {
+            const swatches = themePalette.querySelectorAll('.theme-swatch');
+            swatches.forEach(sw => {
+                const themeName = sw.getAttribute('data-theme');
+                if(themeName === currentTheme) sw.classList.add('active');
+                else sw.classList.remove('active');
+            });
+        }
+    }
+
+    function updateUIText() {
+        const t = texts[currentLang];
+        document.title = t.window_title;
+        if(dateLabel) dateLabel.innerText = t.date_label;
+        if(yearUnit) yearUnit.innerText = t.year;
+        if(monthUnit) monthUnit.innerText = t.month;
+        if(dayUnit) dayUnit.innerText = t.day;
+        if(moodLabel) moodLabel.innerText = t.mood_label;
+        if(contentLabel) contentLabel.innerText = t.content_label;
+        if(addBtn) addBtn.innerText = t.add_btn;
+        if(queryBtn) queryBtn.innerText = t.query_btn;
+        if(statBtn) statBtn.innerText = t.stat_btn;
+        if(calendarBtn) calendarBtn.innerText = t.calendar_btn;
+        if(resultLabel) resultLabel.innerText = t.result_label;
+        if(langBtn) langBtn.innerText = t.lang_switch;
+        const titleLabel = document.querySelector('.app-title');
+        if(titleLabel) titleLabel.innerText = t.title;
+    }
+
+    function updateDayOptions() {
+        const year = parseInt(yearCombo.value);
+        const month = parseInt(monthCombo.value);
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const currentDay = parseInt(dayCombo.value);
+        dayCombo.innerHTML = '';
+        for(let d=1; d<=daysInMonth; d++) {
+            const option = document.createElement('option');
+            option.value = d;
+            option.text = d;
+            dayCombo.appendChild(option);
+        }
+        if(currentDay <= daysInMonth) dayCombo.value = currentDay;
+        else dayCombo.value = daysInMonth;
+    }
+
+    function getCurrentDate() {
+        let y = yearCombo.value;
+        let m = monthCombo.value.padStart(2,'0');
+        let d = dayCombo.value.padStart(2,'0');
+        return `${y}-${m}-${d}`;
+    }
+
+    // 统一消息提示，避免重复标题内容
+    function showMessage(title, content) {
+        alert(`${title}\n${content}`);
+    }
+
+    function addDiary() {
+        const date = getCurrentDate();
+        if(!date) { showMessage(texts[currentLang].error_invalid_date, ""); return; }
+        const mood = parseInt(moodCombo.value);
+        const content = diaryContent.value.trim();
+        if(!content) { 
+            showMessage(texts[currentLang].error_empty_content, ""); 
+            return; 
+        }
+        diaryData = diaryData.filter(d => d.date !== date);
+        diaryData.push({ date, mood, content });
+        saveDataToLocal();
+        const msgMap = {1: texts[currentLang].save_msg_1, 2: texts[currentLang].save_msg_2, 3: texts[currentLang].save_msg_3, 4: texts[currentLang].save_msg_4, 5: texts[currentLang].save_msg_5};
+        const emojiMap = {1:"💕",2:"🤝",3:"🌸",4:"🌸",5:"🎉"};
+        showMessage(texts[currentLang].save_success, `${msgMap[mood]} ${emojiMap[mood]}`);
+        diaryContent.value = "";
+    }
+
+    function queryDiary() {
+        const date = getCurrentDate();
+        const record = diaryData.find(d => d.date === date);
+        resultBox.value = "";
+        if(!record) resultBox.value = texts[currentLang].no_record;
+        else {
+            const emoji = moodEmojis[record.mood];
+            resultBox.value = `${texts[currentLang].date_label} ${record.date}\n${texts[currentLang].mood_label} ${record.mood} ${texts[currentLang].points} ${emoji}\n${texts[currentLang].content_label} ${record.content}\n----------------\n`;
+        }
+    }
+
+    function weekStat() {
+        const today = new Date();
+        const startOfWeek = new Date(today);
+        const day = today.getDay();
+        const diffToMonday = (day === 0 ? 6 : day-1);
+        startOfWeek.setDate(today.getDate() - diffToMonday);
+        startOfWeek.setHours(0,0,0,0);
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        let moods = [];
+        diaryData.forEach(entry => {
+            const entryDate = new Date(entry.date);
+            if(entryDate >= startOfWeek && entryDate <= endOfWeek) moods.push(entry.mood);
+        });
+        if(moods.length === 0) { resultBox.value = texts[currentLang].no_record_week; return; }
+        const avg = moods.reduce((a,b)=>a+b,0)/moods.length;
+        let face = avg<2?"😢":avg<3?"😞":avg<4?"😐":"😃";
+        resultBox.value = `${texts[currentLang].weekly_stats}\n${texts[currentLang].days_recorded}: ${moods.length}\n${texts[currentLang].average_mood}: ${avg.toFixed(1)} ${texts[currentLang].points} ${face}`;
+    }
+
+    // 只读详情
+    function showViewDiaryDialog(entry, onAfterEdit) {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal-mask';
+        const themeObj = THEMES[currentTheme];
+        const t = texts[currentLang];
+        const moodEmoji = moodEmojis[entry.mood];
+        const card = document.createElement('div');
+        card.className = 'modal-card';
+        card.style.backgroundColor = themeObj.calendar_day_bg;
+        card.innerHTML = `
+            <div class="modal-header">${t.diary_detail}</div>
+            <div><strong>${t.date_label}</strong> ${entry.date}</div>
+            <div style="margin: 12px 0"><strong>${t.mood_label}</strong> ${entry.mood} 分 ${moodEmoji}</div>
+            <div><strong>${t.content_label}</strong></div>
+            <div class="readonly-content">${escapeHtml(entry.content)}</div>
+            <div class="modal-buttons">
+                <button class="modal-btn" id="viewEditBtn">✏️ ${t.edit}</button>
+                <button class="modal-btn" id="viewCloseBtn">🔒 ${t.close}</button>
+            </div>
+        `;
+        modalDiv.appendChild(card);
+        document.body.appendChild(modalDiv);
+        const editBtn = card.querySelector('#viewEditBtn');
+        const closeBtn = card.querySelector('#viewCloseBtn');
+        editBtn.style.backgroundColor = themeObj.button_bg;
+        closeBtn.style.backgroundColor = "#ccc";
+        editBtn.onclick = () => {
+            document.body.removeChild(modalDiv);
+            showEditDiaryDialog(entry, () => {
+                if(onAfterEdit) onAfterEdit();
+            });
+        };
+        closeBtn.onclick = () => document.body.removeChild(modalDiv);
+    }
+
+    // 可编辑日记对话框 (按钮: 保存 / 取消)
+    function showEditDiaryDialog(entry, onSaveCallback) {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal-mask';
+        const themeObj = THEMES[currentTheme];
+        const t = texts[currentLang];
+        const card = document.createElement('div');
+        card.className = 'modal-card';
+        card.style.backgroundColor = themeObj.calendar_day_bg;
+        card.innerHTML = `
+            <div class="modal-header">${t.diary_detail} (${t.edit})</div>
+            <div><strong>${t.date_label}</strong> ${entry.date}</div>
+            <div style="margin:12px 0"><label>${t.mood_label}</label>
+                <select id="editMood" class="combo-sm" style="margin-left:12px;">${[1,2,3,4,5].map(m => `<option value="${m}" ${m===entry.mood?'selected':''}>${m} ${moodEmojis[m]}</option>`).join('')}</select>
+            </div>
+            <div><label>${t.content_label}</label></div>
+            <textarea id="editContent" class="diary-text" rows="5" style="width:100%">${escapeHtml(entry.content)}</textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn" id="editSaveBtn">💾 ${t.save}</button>
+                <button class="modal-btn" id="editCancelBtn">✖ ${t.cancel}</button>
+            </div>
+        `;
+        modalDiv.appendChild(card);
+        document.body.appendChild(modalDiv);
+        const saveBtn = card.querySelector('#editSaveBtn');
+        const cancelBtn = card.querySelector('#editCancelBtn');
+        const moodSelect = card.querySelector('#editMood');
+        const contentArea = card.querySelector('#editContent');
+        saveBtn.style.backgroundColor = themeObj.button_bg;
+        cancelBtn.style.backgroundColor = "#ccc";
+        
+        let isSaving = false;
+        saveBtn.onclick = () => {
+            if(isSaving) return;
+            isSaving = true;
+            const newMood = parseInt(moodSelect.value);
+            const newContent = contentArea.value.trim();
+            if(!newContent) {
+                showMessage(t.error_empty_content, "");
+                isSaving = false;
+                return;
+            }
+            entry.mood = newMood;
+            entry.content = newContent;
+            saveDataToLocal();
+            document.body.removeChild(modalDiv);
+            showMessage(t.save_success, "✨");
+            if(onSaveCallback) onSaveCallback();
+            isSaving = false;
+        };
+        cancelBtn.onclick = () => document.body.removeChild(modalDiv);
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // 日历视图 (今天高亮)
+    function openCalendarModal() {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal-mask';
+        const themeObj = THEMES[currentTheme];
+        const card = document.createElement('div');
+        card.className = 'modal-card calendar-modal';
+        card.style.backgroundColor = themeObj.calendar_bg;
+        let currentYear = parseInt(yearCombo.value);
+        let currentMonth = parseInt(monthCombo.value);
+        
+        // 获取今天的日期对象
+        const todayDate = new Date();
+        const todayYear = todayDate.getFullYear();
+        const todayMonth = todayDate.getMonth() + 1;
+        const todayDay = todayDate.getDate();
+        
+        function renderCalendar() {
+            const firstDay = new Date(currentYear, currentMonth-1, 1);
+            let startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay()-1;
+            const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+            const weekdays = [texts[currentLang].weekday_mon, texts[currentLang].weekday_tue, texts[currentLang].weekday_wed, texts[currentLang].weekday_thu, texts[currentLang].weekday_fri, texts[currentLang].weekday_sat, texts[currentLang].weekday_sun];
+            let gridHtml = `<div class="calendar-grid">`;
+            weekdays.forEach(wd => { gridHtml += `<div class="cal-weekday" style="color:#6a4a8a;">${wd}</div>`; });
+            let dayCount = 1;
+            for(let i=0; i<42; i++) {
+                if(i < startOffset || dayCount > daysInMonth) {
+                    gridHtml += `<div class="cal-day-btn disabled-day" style="opacity:0.3; background:${themeObj.calendar_day_bg}"></div>`;
+                } else {
+                    const dateStr = `${currentYear}-${String(currentMonth).padStart(2,'0')}-${String(dayCount).padStart(2,'0')}`;
+                    const entry = diaryData.find(d => d.date === dateStr);
+                    const hasDiary = !!entry;
+                    const emoji = hasDiary ? moodEmojis[entry.mood] : "🌿";
+                    // 判断是否是今天
+                    let isToday = false;
+                    if (currentYear === todayYear && currentMonth === todayMonth && dayCount === todayDay) {
+                        isToday = true;
+                    }
+                    const todayClass = isToday ? 'today-highlight' : '';
+                    gridHtml += `<div class="cal-day-btn ${hasDiary ? 'has-diary' : ''} ${todayClass}" data-date="${dateStr}" data-has="${hasDiary}" style="background:${themeObj.calendar_day_bg}">${dayCount}<br><span style="font-size:20px;">${emoji}</span></div>`;
+                    dayCount++;
+                }
+            }
+            gridHtml += `</div>`;
+            const container = card.querySelector('.calendar-grid-container');
+            if(container) container.innerHTML = gridHtml;
+            card.querySelectorAll('.cal-day-btn.has-diary').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const dateStr = btn.getAttribute('data-date');
+                    const entry = diaryData.find(d => d.date === dateStr);
+                    if(entry) {
+                        showViewDiaryDialog(entry, () => {
+                            renderCalendar();
+                            saveDataToLocal();
+                        });
+                    }
+                });
+            });
+        }
+        card.innerHTML = `
+            <div class="flex-between"><div class="modal-header">${texts[currentLang].calendar_title}</div><button id="closeCalBtn" class="modal-btn" style="background:#ddd;">✖</button></div>
+            <div class="calendar-toolbar">
+                <select id="calYear" class="combo-sm"></select><span>年</span>
+                <select id="calMonth" class="combo-sm"></select><span>月</span>
+                <button id="calGoBtn" class="modal-btn" style="background:${themeObj.calendar_btn_bg}">${texts[currentLang].go}</button>
+                <button id="calPrevBtn" class="modal-btn" style="background:${themeObj.calendar_btn_bg}">${texts[currentLang].prev_month}</button>
+                <button id="calNextBtn" class="modal-btn" style="background:${themeObj.calendar_btn_bg}">${texts[currentLang].next_month}</button>
+                <button id="calTodayBtn" class="modal-btn" style="background:${themeObj.calendar_btn_bg}">${texts[currentLang].today}</button>
+            </div>
+            <div class="calendar-grid-container"></div>
+        `;
+        for(let y=2000; y<=2100; y++) {
+            let opt = document.createElement('option');
+            opt.value = y; opt.text = y;
+            if(y === currentYear) opt.selected = true;
+            card.querySelector('#calYear').appendChild(opt);
+        }
+        for(let m=1; m<=12; m++) {
+            let opt = document.createElement('option');
+            opt.value = m; opt.text = m;
+            if(m === currentMonth) opt.selected = true;
+            card.querySelector('#calMonth').appendChild(opt);
+        }
+        modalDiv.appendChild(card);
+        const refreshCal = () => {
+            currentYear = parseInt(card.querySelector('#calYear').value);
+            currentMonth = parseInt(card.querySelector('#calMonth').value);
+            renderCalendar();
+        };
+        card.querySelector('#calGoBtn').onclick = refreshCal;
+        card.querySelector('#calPrevBtn').onclick = () => {
+            if(currentMonth === 1) { currentMonth=12; currentYear--; }
+            else currentMonth--;
+            card.querySelector('#calYear').value = currentYear;
+            card.querySelector('#calMonth').value = currentMonth;
+            refreshCal();
+        };
+        card.querySelector('#calNextBtn').onclick = () => {
+            if(currentMonth === 12) { currentMonth=1; currentYear++; }
+            else currentMonth++;
+            card.querySelector('#calYear').value = currentYear;
+            card.querySelector('#calMonth').value = currentMonth;
+            refreshCal();
+        };
+        card.querySelector('#calTodayBtn').onclick = () => {
+            const today = new Date();
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth()+1;
+            card.querySelector('#calYear').value = currentYear;
+            card.querySelector('#calMonth').value = currentMonth;
+            refreshCal();
+        };
+        card.querySelector('#closeCalBtn').onclick = () => document.body.removeChild(modalDiv);
+        renderCalendar();
+        return modalDiv;
+    }
+    function showCalendar() { document.body.appendChild(openCalendarModal()); }
+
+    // 昵称相关
+    function showNicknameDialog(callback) {
+        const modal = document.createElement('div');
+        modal.className = 'modal-mask';
+        const card = document.createElement('div');
+        card.className = 'modal-card';
+        card.innerHTML = `
+            <div class="modal-header">✨ ${currentLang==='zh'?'设置昵称':'Set Nickname'}</div>
+            <div>${currentLang==='zh'?'请输入昵称（1~8个字符）：':'Nickname (1-8 chars):'}</div>
+            <input type="text" id="nickInput" maxlength="8" class="combo-sm" style="width:100%; margin:15px 0; padding:10px;">
+            <div class="modal-buttons"><button id="nickOkBtn" class="modal-btn">✔ ${currentLang==='zh'?'确定':'OK'}</button><button id="nickCancelBtn" class="modal-btn">✘ ${currentLang==='zh'?'取消':'Cancel'}</button></div>
+        `;
+        modal.appendChild(card);
+        document.body.appendChild(modal);
+        const input = card.querySelector('#nickInput');
+        input.focus();
+        card.querySelector('#nickOkBtn').onclick = () => {
+            let val = input.value.trim();
+            if(val.length>=1 && val.length<=8) {
+                currentNickname = val;
+                saveNickname(val);
+                if(nicknameBtn) nicknameBtn.innerText = val;
+                document.body.removeChild(modal);
+                showMessage(texts[currentLang].info, `${currentLang==='zh'?'你好，'+val+'！':'Hello, '+val+'!'}`);
+                if(callback) callback(val);
+            } else { alert(currentLang==='zh'?'昵称长度1~8字符':'Nickname length 1-8'); }
+        };
+        card.querySelector('#nickCancelBtn').onclick = () => document.body.removeChild(modal);
+    }
+    function modifyNickname() { showNicknameDialog(); }
+    function initNickname() {
+        const saved = loadNickname();
+        if(saved) {
+            currentNickname = saved;
+            if(nicknameBtn) nicknameBtn.innerText = saved;
+            setTimeout(()=>{ showMessage(texts[currentLang].info, `${currentLang==='zh'?'你好，'+saved+'！':'Hello, '+saved+'!'}`); }, 200);
+        } else { showNicknameDialog(); }
+    }
+
+    // 构建主界面
+    function buildUI() {
+        const container = document.getElementById('mainContainer');
+        const t = texts[currentLang];
+        container.innerHTML = `
+            <div class="title-bar">
+                <div class="nickname-area"><button class="nickname-btn" id="nicknameBtn">${currentNickname || '👤'}</button></div>
+                <div class="app-title">${t.title}</div>
+                <div class="right-controls">
+                    <button class="lang-btn" id="langBtn">${t.lang_switch}</button>
+                    <div id="themePalette" class="theme-palette"></div>
+                </div>
+            </div>
+            <div class="date-row"><span class="date-label" id="dateLabel">${t.date_label}</span>
+                <select id="yearCombo" class="combo-sm"></select><span class="unit-text" id="yearUnit">${t.year}</span>
+                <select id="monthCombo" class="combo-sm"></select><span class="unit-text" id="monthUnit">${t.month}</span>
+                <select id="dayCombo" class="combo-sm"></select><span class="unit-text" id="dayUnit">${t.day}</span>
+            </div>
+            <div class="mood-row"><span id="moodLabel">${t.mood_label}</span><select id="moodCombo" class="mood-combo">${[1,2,3,4,5].map(m=>`<option value="${m}">${m}</option>`).join('')}</select></div>
+            <div><span id="contentLabel">${t.content_label}</span></div>
+            <textarea id="diaryContent" class="diary-text" rows="5" placeholder="${currentLang==='zh'?'写点心里话吧...':'Write something...'}"></textarea>
+            <div class="button-group"><button class="action-btn" id="addBtn">${t.add_btn}</button><button class="action-btn" id="queryBtn">${t.query_btn}</button><button class="action-btn" id="statBtn">${t.stat_btn}</button><button class="action-btn" id="calendarBtn">${t.calendar_btn}</button></div>
+            <div class="result-area"><div class="result-label" id="resultLabel">${t.result_label}</div><textarea readonly class="result-box" id="resultBox" rows="4"></textarea></div>
+        `;
+        nicknameBtn = document.getElementById('nicknameBtn');
+        langBtn = document.getElementById('langBtn');
+        themePalette = document.getElementById('themePalette');
+        yearCombo = document.getElementById('yearCombo');
+        monthCombo = document.getElementById('monthCombo');
+        dayCombo = document.getElementById('dayCombo');
+        moodCombo = document.getElementById('moodCombo');
+        diaryContent = document.getElementById('diaryContent');
+        resultBox = document.getElementById('resultBox');
+        addBtn = document.getElementById('addBtn');
+        queryBtn = document.getElementById('queryBtn');
+        statBtn = document.getElementById('statBtn');
+        calendarBtn = document.getElementById('calendarBtn');
+        dateLabel = document.getElementById('dateLabel');
+        yearUnit = document.getElementById('yearUnit');
+        monthUnit = document.getElementById('monthUnit');
+        dayUnit = document.getElementById('dayUnit');
+        moodLabel = document.getElementById('moodLabel');
+        contentLabel = document.getElementById('contentLabel');
+        resultLabel = document.getElementById('resultLabel');
+
+        for(let y=2000; y<=2100; y++) yearCombo.add(new Option(y, y));
+        const now = new Date();
+        yearCombo.value = now.getFullYear();
+        for(let m=1; m<=12; m++) monthCombo.add(new Option(m, m));
+        monthCombo.value = now.getMonth()+1;
+        updateDayOptions();
+        monthCombo.addEventListener('change', updateDayOptions);
+        yearCombo.addEventListener('change', updateDayOptions);
+
+        addBtn.onclick = addDiary;
+        queryBtn.onclick = queryDiary;
+        statBtn.onclick = weekStat;
+        calendarBtn.onclick = showCalendar;
+        langBtn.onclick = () => { 
+            currentLang = currentLang === 'zh' ? 'en' : 'zh'; 
+            saveLang(currentLang); 
+            buildUI(); 
+            initNicknameAfterRebuild(); 
+            applyTheme(); 
+        };
+        nicknameBtn.onclick = modifyNickname;
+
+        themePalette.innerHTML = '';
+        for(let themeName of Object.keys(THEMES)) {
+            const swatch = document.createElement('div');
+            swatch.className = 'theme-swatch';
+            swatch.setAttribute('data-theme', themeName);
+            swatch.style.backgroundColor = THEMES[themeName].swatchColor;
+            swatch.title = themeName;
+            swatch.onclick = (e) => {
+                e.stopPropagation();
+                currentTheme = themeName;
+                saveTheme(currentTheme);
+                applyTheme();
+            };
+            themePalette.appendChild(swatch);
+        }
+        applyTheme();
+    }
+
+    function initNicknameAfterRebuild() {
+        const saved = loadNickname();
+        if(saved) { currentNickname = saved; if(nicknameBtn) nicknameBtn.innerText = saved; }
+        else { if(nicknameBtn && !currentNickname) nicknameBtn.innerText = '👤'; }
+    }
+
+    function init() {
+        loadDataFromLocal();
+        currentLang = loadLang();
+        currentTheme = loadTheme();
+        currentNickname = loadNickname();
+        buildUI();
+        updateUIText();
+        if(!currentNickname) setTimeout(() => initNickname(), 100);
+        else { if(nicknameBtn) nicknameBtn.innerText = currentNickname; }
+        applyTheme();
+    }
+    init();
+</script>
+</body>
+</html>
